@@ -16,6 +16,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
@@ -24,14 +25,13 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .filter(Boolean);
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const hostOrigin = req.headers.host ? `${req.protocol}://${req.headers.host}` : null;
+    if (!origin || allowedOrigins.includes(origin) || (hostOrigin && origin === hostOrigin)) {
+      return callback(null, { origin: true, credentials: true });
+    }
+    return callback(new Error('Not allowed by CORS'), { origin: false });
   })
 );
 app.use(express.json({ limit: '5mb' }));

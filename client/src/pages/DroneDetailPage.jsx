@@ -69,6 +69,8 @@ export default function DroneDetailPage() {
       if (res.zoneType !== 'green') {
         setPermissionAssistanceRequested(true);
       }
+    } catch (err) {
+      setBookingError(err.message || 'Zone check failed');
     } finally {
       setCheckingZone(false);
     }

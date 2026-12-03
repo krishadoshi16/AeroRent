@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldAlert, ExternalLink, FileCheck2, Send, CheckCircle2 } from 'lucide-react';
+import { ShieldAlert, ExternalLink, FileCheck2, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { StatusPill, ZoneBadge } from '../components/ZoneBadge.jsx';
@@ -21,15 +21,32 @@ export default function CompliancePage() {
 
   const [evaluation, setEvaluation] = useState(null);
   const [permissions, setPermissions] = useState([]);
+  const [evaluating, setEvaluating] = useState(false);
+  const [requesting, setRequesting] = useState(false);
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [docModal, setDocModal] = useState(null); // { permId, docType, fileUrl }
+  const [uploadingDoc, setUploadingDoc] = useState(false);
 
-  async function checkZone(e) {
-    if (e) e.preventDefault();
-    const res = await apiRequest('/compliance/check-zone', {
-      method: 'POST',
-      body: JSON.stringify({ city, address, lat, lng, useCase }),
-    });
-    setEvaluation(res);
+  async function runCheckZone(params = { city, address, lat, lng, useCase }) {
+    setEvaluating(true);
+    setError('');
+    try {
+      const res = await apiRequest('/compliance/check-zone', {
+        method: 'POST',
+        body: JSON.stringify(params),
+      });
+      setEvaluation(res);
+    } catch (err) {
+      setError(err.message || 'Failed to evaluate airspace zone');
+    } finally {
+      setEvaluating(false);
+    }
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    runCheckZone({ city, address, lat, lng, useCase });
   }
 
   async function loadPermissions() {
@@ -37,47 +54,94 @@ export default function CompliancePage() {
     try {
       const res = await apiRequest('/compliance/permissions');
       setPermissions(res.permissions || []);
-    } catch {
-      // ignore if unauthenticated
+    } catch (err) {
+      setError(err.message || 'Could not load permission requests');
     }
   }
 
   useEffect(() => {
-    checkZone();
+    runCheckZone({ city, address, lat, lng, useCase });
     loadPermissions();
   }, [user]);
 
   function applyPreset(preset) {
+    const nextLat = String(preset.lat);
+    const nextLng = String(preset.lng);
     setCity(preset.city);
     setAddress(preset.address);
-    setLat(String(preset.lat));
-    setLng(String(preset.lng));
+    setLat(nextLat);
+    setLng(nextLng);
+    setMessage('');
+    runCheckZone({
+      city: preset.city,
+      address: preset.address,
+      lat: nextLat,
+      lng: nextLng,
+      useCase,
+    });
   }
 
   async function handleRequestAssistance() {
     if (!user) return;
+    setRequesting(true);
     setMessage('');
-    await apiRequest('/compliance/permissions', {
-      method: 'POST',
-      body: JSON.stringify({
-        useCase,
-        operatingLocation: { city, address, lat: Number(lat), lng: Number(lng) },
-      }),
-    });
-    setMessage('Permission assistance ticket created! Upload your documents below.');
-    loadPermissions();
+    setError('');
+    try {
+      await apiRequest('/compliance/permissions', {
+        method: 'POST',
+        body: JSON.stringify({
+          useCase,
+          operatingLocation: {
+            city,
+            address,
+            lat: lat ? Number(lat) : undefined,
+            lng: lng ? Number(lng) : undefined,
+          },
+        }),
+      });
+      setMessage('Permission assistance ticket created! Upload your documents below.');
+      await loadPermissions();
+    } catch (err) {
+      setError(err.message || 'Failed to create permission assistance request');
+    } finally {
+      setRequesting(false);
+    }
   }
 
-  async function handleQuickDocSubmit(permId, docType) {
-    const fileUrl = window.prompt(`Enter document link or reference for "${docType}":`, `https://aerorent.in/docs/${docType.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`);
-    if (!fileUrl) return;
-    await apiRequest(`/compliance/permissions/${permId}/submit`, {
-      method: 'POST',
-      body: JSON.stringify({
-        documents: [{ name: `${docType}.pdf`, docType, fileUrl }],
-      }),
+  function openDocModal(permId, docType) {
+    const slug = docType.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    setDocModal({
+      permId,
+      docType,
+      fileUrl: `https://aerorent.in/docs/${slug}.pdf`,
     });
-    loadPermissions();
+  }
+
+  async function handleDocSubmit(e) {
+    e.preventDefault();
+    if (!docModal?.fileUrl?.trim()) return;
+    setUploadingDoc(true);
+    setError('');
+    try {
+      await apiRequest(`/compliance/permissions/${docModal.permId}/submit`, {
+        method: 'POST',
+        body: JSON.stringify({
+          documents: [
+            {
+              name: `${docModal.docType}.pdf`,
+              docType: docModal.docType,
+              fileUrl: docModal.fileUrl.trim(),
+            },
+          ],
+        }),
+      });
+      setDocModal(null);
+      await loadPermissions();
+    } catch (err) {
+      setError(err.message || 'Failed to submit document');
+    } finally {
+      setUploadingDoc(false);
+    }
   }
 
   return (
@@ -102,23 +166,37 @@ export default function CompliancePage() {
         </a>
       </div>
 
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-700">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Quick Presets */}
       <div className="flex flex-wrap gap-2">
-        {PRESET_LOCATIONS.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            onClick={() => applyPreset(p)}
-            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-sky-300 hover:bg-sky-50"
-          >
-            {p.label}
-          </button>
-        ))}
+        {PRESET_LOCATIONS.map((p) => {
+          const isSelected = city === p.city && address === p.address;
+          return (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => applyPreset(p)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                isSelected
+                  ? 'border-sky-600 bg-sky-50 text-sky-700 shadow-sm'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50'
+              }`}
+            >
+              {p.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* Zone Checker Form */}
-        <form onSubmit={checkZone} className="card space-y-4 p-6">
+        <form onSubmit={handleFormSubmit} className="card space-y-4 p-6">
           <h2 className="text-lg font-bold text-slate-900">1. Evaluate Operating Location</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -135,7 +213,11 @@ export default function CompliancePage() {
               <label className="mb-1 block text-xs font-semibold text-slate-700">Mission Type</label>
               <select
                 value={useCase}
-                onChange={(e) => setUseCase(e.target.value)}
+                onChange={(e) => {
+                  const nextUc = e.target.value;
+                  setUseCase(nextUc);
+                  runCheckZone({ city, address, lat, lng, useCase: nextUc });
+                }}
                 className="input-field"
               >
                 <option>Wedding Photography</option>
@@ -185,8 +267,8 @@ export default function CompliancePage() {
             </div>
           </div>
 
-          <button type="submit" className="btn-primary w-full">
-            Evaluate Digital Sky Airspace Zone
+          <button type="submit" disabled={evaluating} className="btn-primary w-full">
+            {evaluating ? 'Evaluating Zone...' : 'Evaluate Digital Sky Airspace Zone'}
           </button>
         </form>
 
@@ -224,17 +306,24 @@ export default function CompliancePage() {
                 <span>{evaluation.disclaimer}</span>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <div className="py-8 text-center text-sm text-slate-500">
+              {evaluating ? 'Evaluating airspace zone...' : 'Enter a location and click Evaluate.'}
+            </div>
+          )}
 
           {user && (
             <div className="mt-5 border-t border-slate-100 pt-4">
               <button
                 type="button"
+                disabled={requesting}
                 onClick={handleRequestAssistance}
                 className="btn-secondary w-full"
               >
                 <Send className="h-4 w-4" />
-                Create Permission Assistance Request for This Location
+                {requesting
+                  ? 'Creating Request...'
+                  : 'Create Permission Assistance Request for This Location'}
               </button>
               {message && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
@@ -258,10 +347,7 @@ export default function CompliancePage() {
           ) : (
             <div className="mt-4 space-y-4">
               {permissions.map((perm) => (
-                <div
-                  key={perm._id}
-                  className="rounded-xl border border-slate-200 p-4"
-                >
+                <div key={perm._id} className="rounded-xl border border-slate-200 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="font-bold text-slate-900">
@@ -283,7 +369,8 @@ export default function CompliancePage() {
                       return (
                         <button
                           key={docName}
-                          onClick={() => handleQuickDocSubmit(perm._id, docName)}
+                          type="button"
+                          onClick={() => openDocModal(perm._id, docName)}
                           className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                             uploaded
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
@@ -307,6 +394,42 @@ export default function CompliancePage() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Inline Document Submission Modal (avoids browser window.prompt blockers) */}
+      {docModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <form onSubmit={handleDocSubmit} className="card w-full max-w-md space-y-4 p-6">
+            <h3 className="text-base font-bold text-slate-900">Submit Compliance Document</h3>
+            <p className="text-xs text-slate-600">
+              Document Type: <strong>{docModal.docType}</strong>
+            </p>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Document Link / Reference
+              </label>
+              <input
+                type="text"
+                required
+                value={docModal.fileUrl}
+                onChange={(e) => setDocModal({ ...docModal, fileUrl: e.target.value })}
+                className="input-field"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDocModal(null)}
+                className="btn-secondary"
+              >
+                Cancel
+              </button>
+              <button type="submit" disabled={uploadingDoc} className="btn-primary">
+                {uploadingDoc ? 'Submitting...' : 'Submit Document'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
