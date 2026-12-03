@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1f122b"/>
+      <stop offset="100%" stop-color="#3b1d4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg3)"/>
+  <circle cx="320" cy="185" r="120" stroke="#fb923c" stroke-width="2" stroke-dasharray="8 8" opacity="0.45"/>
+  <g stroke="#f97316" stroke-width="6" stroke-linecap="round">
+    <line x1="205" y1="130" x2="290" y2="175"/>
+    <line x1="435" y1="130" x2="350" y2="175"/>
+    <line x1="205" y1="240" x2="290" y2="195"/>
+    <line x1="435" y1="240" x2="350" y2="195"/>
+  </g>
+  <g fill="#fb923c" opacity="0.25" stroke="#fdba74" stroke-width="2">
+    <ellipse cx="205" cy="126" rx="55" ry="11"/>
+    <ellipse cx="435" cy="126" rx="55" ry="11"/>
+    <ellipse cx="205" cy="244" rx="55" ry="11"/>
+    <ellipse cx="435" cy="244" rx="55" ry="11"/>
+  </g>
+  <rect x="275" y="160" width="90" height="44" rx="12" fill="#f97316"/>
+  <circle cx="305" cy="214" r="11" fill="#0f172a" stroke="#fed7aa" stroke-width="3"/>
+  <circle cx="335" cy="214" r="11" fill="#ef4444" stroke="#fed7aa" stroke-width="3"/>
+  <text x="32" y="328" fill="#fdba74" font-family="system-ui, sans-serif" font-size="18" font-weight="700">THERMAL SEARCH &amp; RESCUE</text>
+</svg>

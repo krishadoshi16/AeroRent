@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b132b"/>
+      <stop offset="100%" stop-color="#1c2541"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg2)"/>
+  <g stroke="#38bdf8" stroke-width="1" opacity="0.2">
+    <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
+    <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
+  </g>
+  <g stroke="#94a3b8" stroke-width="7" stroke-linecap="round">
+    <line x1="190" y1="130" x2="290" y2="175"/>
+    <line x1="450" y1="130" x2="350" y2="175"/>
+    <line x1="190" y1="230" x2="290" y2="195"/>
+    <line x1="450" y1="230" x2="350" y2="195"/>
+  </g>
+  <g fill="#22d3ee" opacity="0.2" stroke="#22d3ee" stroke-width="2">
+    <ellipse cx="190" cy="126" rx="62" ry="12"/>
+    <ellipse cx="450" cy="126" rx="62" ry="12"/>
+    <ellipse cx="190" cy="234" rx="62" ry="12"/>
+    <ellipse cx="450" cy="234" rx="62" ry="12"/>
+  </g>
+  <rect x="272" y="155" width="96" height="50" rx="10" fill="#cbd5e1"/>
+  <rect x="315" y="133" width="10" height="22" rx="3" fill="#22d3ee"/>
+  <circle cx="320" cy="128" r="8" fill="#06b6d4"/>
+  <rect x="296" y="205" width="48" height="26" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+  <text x="32" y="328" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="18" font-weight="700">RTK SURVEY &amp; INDUSTRIAL</text>
+</svg>

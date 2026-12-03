@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg1)"/>
+  <circle cx="520" cy="70" r="90" fill="#0284c7" opacity="0.18"/>
+  <circle cx="110" cy="300" r="120" fill="#38bdf8" opacity="0.1"/>
+  <g stroke="#38bdf8" stroke-width="6" stroke-linecap="round">
+    <line x1="210" y1="125" x2="290" y2="175"/>
+    <line x1="430" y1="125" x2="350" y2="175"/>
+    <line x1="205" y1="245" x2="290" y2="195"/>
+    <line x1="435" y1="245" x2="350" y2="195"/>
+  </g>
+  <g fill="#0ea5e9" opacity="0.25" stroke="#7dd3fc" stroke-width="2">
+    <ellipse cx="200" cy="120" rx="58" ry="12"/>
+    <ellipse cx="440" cy="120" rx="58" ry="12"/>
+    <ellipse cx="195" cy="248" rx="58" ry="12"/>
+    <ellipse cx="445" cy="248" rx="58" ry="12"/>
+  </g>
+  <rect x="278" y="162" width="84" height="44" rx="14" fill="#e2e8f0"/>
+  <circle cx="320" cy="216" r="18" fill="#0284c7" stroke="#f8fafc" stroke-width="4"/>
+  <circle cx="320" cy="216" r="7" fill="#0f172a"/>
+  <text x="32" y="328" fill="#bae6fd" font-family="system-ui, sans-serif" font-size="18" font-weight="700">CINEMA &amp; WEDDING SERIES</text>
+</svg>

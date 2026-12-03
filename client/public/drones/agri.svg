@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#052e16"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg4)"/>
+  <path d="M0 300 Q160 265 320 295 T640 280 L640 360 L0 360 Z" fill="#16a34a" opacity="0.35"/>
+  <g stroke="#86efac" stroke-width="7" stroke-linecap="round">
+    <line x1="180" y1="130" x2="290" y2="170"/>
+    <line x1="460" y1="130" x2="350" y2="170"/>
+    <line x1="180" y1="220" x2="290" y2="190"/>
+    <line x1="460" y1="220" x2="350" y2="190"/>
+  </g>
+  <g fill="#4ade80" opacity="0.25" stroke="#bbf7d0" stroke-width="2">
+    <ellipse cx="180" cy="126" rx="65" ry="12"/>
+    <ellipse cx="460" cy="126" rx="65" ry="12"/>
+    <ellipse cx="180" cy="224" rx="65" ry="12"/>
+    <ellipse cx="460" cy="224" rx="65" ry="12"/>
+  </g>
+  <rect x="275" y="152" width="90" height="36" rx="10" fill="#e2e8f0"/>
+  <rect x="285" y="190" width="70" height="44" rx="10" fill="#22c55e" stroke="#ecfdf5" stroke-width="3"/>
+  <text x="32" y="328" fill="#bbf7d0" font-family="system-ui, sans-serif" font-size="18" font-weight="700">PRECISION AGRICULTURE FLEET</text>
+</svg>
